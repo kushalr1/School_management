@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School File Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-header">
+                <h1><i class="fas fa-school"></i> School File Management</h1>
+                <p>Secure Access Portal</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <div class="app-header">
+            <div class="header-left">
+                <h1><i class="fas fa-school"></i> School File Management</h1>
+                <div class="breadcrumb" id="breadcrumb">
+                    <span class="breadcrumb-item active">Home</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span id="currentUser"></span>
+                    <span id="currentUserType"></span>
+                </div>
+                <button class="btn btn-danger" onclick="fileManager.exportAllClassesToPDF()">
+                    <i class="fas fa-file-pdf"></i> Export All Classes PDF
+                </button>
+                <button class="btn btn-danger" onclick="fileManager.logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-school"></i> School File Management System</h1>
+            <p>Manage student documents efficiently</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Class Management Section -->
+            <section class="folder-section">
+                <h2><i class="fas fa-chalkboard-teacher"></i> Class Management</h2>
+                <div class="folder-controls">
+                    <button class="btn btn-success" onclick="fileManager.openClassModal()">
+                        <i class="fas fa-plus"></i> Create New Class
+                    </button>
+                    <button class="btn btn-info" onclick="fileManager.viewAllStudents()">
+                        <i class="fas fa-users"></i> View All Students
+                    </button>
+                    <button class="btn btn-warning" onclick="fileManager.navigateToParent()">
+                        <i class="fas fa-home"></i> Back to Classes
+                    </button>
+                </div>
+                <div id="currentPath" class="current-path">
+                    <strong>Current View:</strong> <span id="pathDisplay">All Classes</span>
+                </div>
+            </section>
+
+            <!-- Add Student Section -->
+            <section class="add-student-section">
+                <h2><i class="fas fa-user-plus"></i> Add New Student</h2>
+                <form id="studentForm" class="student-form">
+                    <div class="form-group">
+                        <label for="studentName">Student Name:</label>
+                        <input type="text" id="studentName" name="studentName" required placeholder="Enter student name">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentId">Student ID:</label>
+                        <input type="text" id="studentId" name="studentId" required placeholder="Enter student ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentClass">Class:</label>
+                        <select id="studentClass" name="studentClass" required>
+                            <option value="">Select class</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Student
+                    </button>
+                </form>
+            </section>
+
+            <!-- Search Section -->
+            <section class="search-section">
+                <h2><i class="fas fa-search"></i> Search Students</h2>
+                <div class="search-controls">
+                    <input type="text" id="searchInput" placeholder="Search by name, ID, or class...">
+                    <select id="classFilter">
+                        <option value="">All Classes</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Students List Section -->
+            <section class="students-section">
+                <h2><i class="fas fa-users"></i> Students</h2>
+                <div id="studentsList" class="students-list">
+                    <!-- Students will be dynamically added here -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- File Upload Modal -->
+    <div id="fileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-upload"></i> Upload Documents</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="student-info">
+                    <h4 id="modalStudentName"></h4>
+                    <p id="modalStudentDetails"></p>
+                </div>
+                <form id="fileUploadForm" class="file-upload-form">
+                    <div class="form-group">
+                        <label for="fileInput">Select Documents:</label>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt">
+                        <small>You can select multiple files at once</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="documentType">Document Type:</label>
+                        <select id="documentType" required>
+                            <option value="">Select document type</option>
+                            <option value="report-card">Report Card</option>
+                            <option value="certificate">Certificate</option>
+                            <option value="assignment">Assignment</option>
+                            <option value="project">Project</option>
+                            <option value="photo">Photo</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="documentDescription">Description (Optional):</label>
+                        <textarea id="documentDescription" placeholder="Brief description of the document"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-upload"></i> Upload Documents
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Viewer Modal -->
+    <div id="documentModal" class="modal">
+        <div class="modal-content document-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-file"></i> Student Documents</h3>
+                <span class="close" onclick="closeDocumentModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="student-info">
+                    <h4 id="documentModalStudentName"></h4>
+                    <p id="documentModalStudentDetails"></p>
+                </div>
+                <div id="documentsList" class="documents-list">
+                    <!-- Documents will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Preview Modal -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content preview-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-eye"></i> Document Preview</h3>
+                <span class="close" onclick="closePreviewModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="preview-info">
+                    <h4 id="previewFileName"></h4>
+                    <p id="previewFileDetails"></p>
+                </div>
+                <div id="previewContent" class="preview-content">
+                    <!-- Document preview will be displayed here -->
+                </div>
+                <div class="preview-actions">
+                    <button class="btn btn-info" onclick="fileManager.downloadCurrentPreview()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="btn btn-danger" onclick="fileManager.deleteCurrentPreview()">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Creation Modal -->
+    <div id="classModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-chalkboard-teacher"></i> Create New Class</h3>
+                <span class="close" onclick="closeClassModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="classForm" class="folder-form">
+                    <div class="form-group">
+                        <label for="className">Class Name:</label>
+                        <input type="text" id="className" name="className" required placeholder="e.g., Class 1A, Grade 2B">
+                    </div>
+                    <div class="form-group">
+                        <label for="classDescription">Description (Optional):</label>
+                        <textarea id="classDescription" name="classDescription" placeholder="Brief description of the class"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="classTeacher">Class Teacher:</label>
+                        <input type="text" id="classTeacher" name="classTeacher" placeholder="Teacher's name">
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-chalkboard-teacher"></i> Create Class
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="../script.js"></script>
+</body>
+</html>
+
+
